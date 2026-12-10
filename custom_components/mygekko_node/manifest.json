@@ -1,0 +1,14 @@
+{
+  "domain": "mygekko_node",
+  "name": "myGEKKO Node",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/MOBEXGROUP/ha-mygekko-node",
+  "integration_type": "service",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/MOBEXGROUP/ha-mygekko-node/issues",
+  "requirements": ["serialx>=1.15.1"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

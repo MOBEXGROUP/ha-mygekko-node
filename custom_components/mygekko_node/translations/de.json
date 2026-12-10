@@ -1,0 +1,13 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "myGEKKO Node",
+        "description": "Stellt die seriellen Anschlüsse von myGEKKO-NODE-Geräten als `mygekko-node://host?com=1` bereit. Trage eine solche Adresse überall dort ein, wo eine Integration nach einer seriellen Schnittstelle fragt."
+      }
+    },
+    "abort": {
+      "single_instance_allowed": "Bereits eingerichtet. Es ist nur eine Konfiguration möglich."
+    }
+  }
+}
