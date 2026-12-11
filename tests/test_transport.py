@@ -10,6 +10,7 @@ from serialx.common import UnknownUriScheme, get_uri_handler
 
 from custom_components.mygekko_node.transport import (
     NodeSerialTransport,
+    build_url,
     parse_url,
     register,
     unregister,
@@ -27,6 +28,20 @@ def test_parse_url() -> None:
         7001,
         3,
     )
+
+
+@pytest.mark.parametrize(
+    ("parts", "url"),
+    [
+        (("192.0.2.10", 6001, 1), "mygekko-node://192.0.2.10?com=1"),
+        (("node.example", 7001, 3), "mygekko-node://node.example:7001?com=3"),
+        (("2001:db8::10", 6001, 2), "mygekko-node://[2001:db8::10]?com=2"),
+    ],
+)
+def test_build_url(parts: tuple[str, int, int], url: str) -> None:
+    """A port has one spelling, and it parses back to the same parts."""
+    assert build_url(*parts) == url
+    assert parse_url(url) == parts
 
 
 @pytest.mark.parametrize(
@@ -140,7 +155,7 @@ async def test_unsupported_settings_fail_to_open(node: FakeNode, scheme: None) -
 
 async def test_open_fails_when_the_node_refuses(node: FakeNode, scheme: None) -> None:
     """A refused port raises an OSError, as a missing device would."""
-    node.open_result = -1 & 0xFFFFFFFF
+    node.port_count = 0
     with pytest.raises(OSError):
         await serialx.open_serial_connection(node.url, baudrate=9600)
 

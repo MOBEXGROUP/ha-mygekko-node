@@ -3,12 +3,11 @@
   "name": "myGEKKO Node",
   "codeowners": [],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["usb"],
   "documentation": "https://github.com/MOBEXGROUP/ha-mygekko-node",
-  "integration_type": "service",
+  "integration_type": "device",
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/MOBEXGROUP/ha-mygekko-node/issues",
   "requirements": ["serialx>=1.15.1"],
-  "single_config_entry": true,
-  "version": "0.1.0"
+  "version": "0.2.0"
 }

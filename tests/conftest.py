@@ -26,3 +26,13 @@ def scheme() -> Iterator[None]:
     register()
     yield
     unregister()
+
+
+@pytest.fixture
+def expected_lingering_timers() -> bool:
+    """Accept the rescan timer the usb integration leaves when it stops.
+
+    Setting up or unloading a node asks the usb integration to scan again. It
+    does so after a delay and does not cancel that timer on shutdown.
+    """
+    return True
