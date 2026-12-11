@@ -2,12 +2,38 @@
   "config": {
     "step": {
       "user": {
-        "title": "myGEKKO Node",
-        "description": "Stellt die seriellen Anschlüsse von myGEKKO-NODE-Geräten als `mygekko-node://host?com=1` bereit. Trage eine solche Adresse überall dort ein, wo eine Integration nach einer seriellen Schnittstelle fragt."
+        "title": "myGEKKO NODE hinzufügen",
+        "description": "Home Assistant fragt den NODE nach seinen COM-Ports. Sie erscheinen danach überall, wo eine Integration nach einer seriellen Schnittstelle fragt.",
+        "data": {
+          "host": "Host",
+          "port": "TCP-Port"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des NODE.",
+          "port": "Port des seriellen Dienstes des NODE."
+        }
+      },
+      "reconfigure": {
+        "title": "myGEKKO NODE ändern",
+        "description": "Adresse des NODE ändern und seine COM-Ports neu suchen.",
+        "data": {
+          "host": "Host",
+          "port": "TCP-Port"
+        },
+        "data_description": {
+          "host": "IP-Adresse oder Hostname des NODE.",
+          "port": "Port des seriellen Dienstes des NODE."
+        }
       }
     },
+    "error": {
+      "cannot_connect": "Unter dieser Adresse antwortet kein NODE.",
+      "no_com_ports": "NODE: kein COM-Port gefunden.",
+      "unknown": "Unerwarteter Fehler. Details stehen im Log."
+    },
     "abort": {
-      "single_instance_allowed": "Bereits eingerichtet. Es ist nur eine Konfiguration möglich."
+      "already_configured": "Dieser NODE ist bereits eingerichtet.",
+      "reconfigure_successful": "Der NODE wurde aktualisiert."
     }
   }
 }

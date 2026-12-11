@@ -21,14 +21,14 @@ HANDLE = 10
 
 
 class FakeNode:
-    """Serve one serial port the way a NODE does."""
+    """Serve the serial ports of a NODE; every port carries the same data."""
 
     def __init__(self) -> None:
         """Start without data on the port."""
         self.calls: list[Message] = []
         self.client_version: str | None = None
         self.written = bytearray()
-        self.open_result = HANDLE
+        self.port_count = 2
         self.connections = 0
         self._incoming = bytearray()
         self._server: asyncio.Server | None = None
@@ -44,6 +44,11 @@ class FakeNode:
         """Return the port the node listens on."""
         assert self._server is not None
         return self._server.sockets[0].getsockname()[1]
+
+    @property
+    def host(self) -> str:
+        """Return the address the node listens on."""
+        return "127.0.0.1"
 
     @property
     def url(self) -> str:
@@ -103,7 +108,9 @@ class FakeNode:
 
     def _answer(self, call: Message) -> tuple[Field, ...]:
         if call.name == "open":
-            return (self.open_result,)
+            index = call.fields[0]
+            assert isinstance(index, int)
+            return (HANDLE if index < self.port_count else -1 & 0xFFFFFFFF,)
         if call.name == "ioctl":
             return (5,)
         if call.name == "write":

@@ -2,7 +2,8 @@
 
 Home Assistant custom integration `mygekko_node`. Registers the serialx URI
 scheme `mygekko-node://` so that a COM port of a myGEKKO NODE opens like any
-serial port. No entities.
+serial port, and reports the COM ports of each configured NODE to Home
+Assistant's list of serial ports. No entities.
 
 ## Layout
 
@@ -11,8 +12,10 @@ serial port. No entities.
   offers the port as a TCP socket) can reuse it.
 - `custom_components/mygekko_node/transport.py`: serialx classes, URL parsing,
   `register()` / `unregister()`.
-- `custom_components/mygekko_node/__init__.py`, `config_flow.py`: load the
-  scheme with the single config entry.
+- `custom_components/mygekko_node/__init__.py`: registers the scheme and the
+  serial port scanner when the integration loads; one config entry per NODE.
+- `custom_components/mygekko_node/config_flow.py`: asks for the address of a
+  NODE and finds its COM ports.
 - `tests/captured.py`: messages from a real capture. Tests compare what the
   client sends with these bytes.
 - `tests/fake_node.py`: stand-in for a NODE.
@@ -25,7 +28,7 @@ serial port. No entities.
 ```
 
 Pins follow `requirements_test.txt` (Home Assistant via `pytest-homeassistant`,
-serialx, ruff). Python 3.14.
+serialx, ruff, and the packages the `usb` integration imports). Python 3.14.
 
 ## Decisions
 
@@ -39,6 +42,22 @@ serialx, ruff). Python 3.14.
 - 2026-12-10 (owner): Public repository at `github.com/MOBEXGROUP`, installable
   through HACS. Keep site specific addresses and names out of the repository.
 - 2026-12-10 (owner): The initial implementation went straight to `main`.
+- 2026-12-11 (owner): The integration reports its ports to Home Assistant the
+  way ESPHome does (`usb.async_register_serial_port_scanner`), with one config
+  entry per NODE. An address typed by hand showed up as "unknown item" in the
+  serial port selection and Home Assistant did not see who uses the port.
+- 2026-12-11 (owner): The integration finds the COM ports of a NODE itself
+  instead of asking the user for their number.
+- 2026-12-11 (Claude): Ports are found by opening and closing COM port 1 to
+  16, only when a NODE is added or reconfigured. Setting up an entry reads
+  the greeting only and touches no port.
+- 2026-12-11 (Claude): The address of a port keeps the host of the NODE
+  (`mygekko-node://host?com=1`) instead of referring to the config entry, so
+  that it also works typed by hand and in YAML. A NODE that gets a new
+  address needs its consumers reconfigured.
+- 2026-12-11 (Claude): Entries of version 1 (no NODE named) are not migrated;
+  they end in a migration error and are removed by hand. The scheme stays
+  registered, so ports opened by address keep working.
 - 2026-12-10 (Claude): Domain `mygekko_node`, scheme `mygekko-node://`, COM
   ports numbered from 1 as printed on the device, MIT licence.
 
@@ -48,6 +67,11 @@ serialx, ruff). Python 3.14.
   whose port a controller is still reading without agreeing on it first.
 - `asyncio.StreamWriter.wait_closed()` raises the error of a lost connection
   again. Consumers have to expect an `OSError` there.
-- Verified by capture only: COM port 1, 9600 baud, 8N1. The `open` call takes
-  the port as an index; index 0 for COM port 1 is from the capture, higher
-  ports follow by assumption.
+- Verified on a real NODE (version 643611): reading COM port 1 at 9600 baud,
+  8N1. The `open` call takes the port as an index; that NODE opened index 0
+  to 3 and answered -1 from index 4 on. Reading and writing on COM port 2 and
+  up is untested.
+- A NODE accepts several TCP connections at once, and a port can be opened a
+  second time while another connection reads it.
+- The `usb` integration does not cancel its rescan timer on shutdown; the
+  tests accept that timer (`expected_lingering_timers`).

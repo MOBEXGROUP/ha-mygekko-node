@@ -80,6 +80,14 @@ def parse_url(url: str) -> tuple[str, int, int]:
     return parsed.hostname, parsed.port or DEFAULT_TCP_PORT, com_port
 
 
+def build_url(host: str, tcp_port: int = DEFAULT_TCP_PORT, com_port: int = 1) -> str:
+    """Return the ``mygekko-node://`` URL of a COM port, always spelled the same."""
+    netloc = f"[{host}]" if ":" in host else host
+    if tcp_port != DEFAULT_TCP_PORT:
+        netloc = f"{netloc}:{tcp_port}"
+    return f"{SCHEME}{netloc}?com={com_port}"
+
+
 def _settings(serial: BaseSerial) -> SerialSettings:
     """Translate the settings serialx keeps for a port."""
     if serial.parity not in _PARITIES:

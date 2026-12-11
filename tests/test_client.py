@@ -7,8 +7,11 @@ import pytest
 from custom_components.mygekko_node.node import (
     NodeCallError,
     NodeError,
+    NodeInfo,
     NodePort,
     SerialSettings,
+    inspect_node,
+    read_version,
 )
 from custom_components.mygekko_node.node.protocol import (
     Message,
@@ -81,7 +84,7 @@ async def test_second_com_port(node: FakeNode) -> None:
 
 async def test_open_fails_when_the_node_refuses(node: FakeNode) -> None:
     """A negative handle is an error and ends the connection."""
-    node.open_result = -1 & 0xFFFFFFFF
+    node.port_count = 0
     port = _port(node)
     with pytest.raises(NodeCallError):
         await port.open(SerialSettings())
@@ -108,6 +111,38 @@ async def test_lost_connection_is_an_error(node: FakeNode) -> None:
     with pytest.raises(NodeError):
         await port.read()
     await port.abort()
+
+
+async def test_version_is_read_without_touching_a_port(node: FakeNode) -> None:
+    """The greeting carries the version; no call is sent."""
+    assert await read_version("127.0.0.1", node.tcp_port) == NODE_VERSION
+    assert node.calls == []
+
+
+async def test_inspecting_finds_the_com_ports(node: FakeNode) -> None:
+    """Ports that open are reported; each is closed again at once."""
+    node.port_count = 3
+    info = await inspect_node("127.0.0.1", node.tcp_port, limit=5)
+
+    assert info == NodeInfo(version=NODE_VERSION, com_ports=(1, 2, 3))
+    assert node.call_names == ["open", "close"] * 3 + ["open"] * 2
+    opened = [call.fields[0] for call in node.calls if call.name == "open"]
+    assert opened == [0, 1, 2, 3, 4]
+    (expected,) = MessageDecoder().feed(captured.OPEN)
+    assert {call.fields[1] for call in node.calls if call.name == "open"} == {
+        expected.fields[1]
+    }
+
+
+async def test_inspecting_fails_without_a_node(socket_enabled: None) -> None:
+    """Nothing listening is an error, not a node without ports."""
+    stopped = FakeNode()
+    await stopped.start()
+    tcp_port = stopped.tcp_port
+    await stopped.stop()
+
+    with pytest.raises(OSError):
+        await inspect_node("127.0.0.1", tcp_port, connect_timeout=1)
 
 
 def test_com_ports_start_at_one() -> None:
