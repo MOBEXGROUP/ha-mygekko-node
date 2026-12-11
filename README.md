@@ -9,7 +9,7 @@ device behind a port. Each NODE is added once; its COM ports then appear
 wherever an integration asks for a serial port, next to the local ports and
 USB adapters of Home Assistant.
 
-Community project. myGEKKO is a trademark of Ekon GmbH.
+Community project. myGEKKO and its logo are trademarks of Ekon GmbH.
 
 ## How it works
 
