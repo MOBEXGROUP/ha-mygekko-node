@@ -10,7 +10,7 @@ device behind the port. Integrations that read a serial port (for example the
 built-in [Raw Serial](https://www.home-assistant.io/integrations/serial)
 sensor) take the address in place of a device path such as `/dev/ttyUSB0`.
 
-Community project. myGEKKO is a trademark of Ekon GmbH.
+Community project. myGEKKO and its logo are trademarks of Ekon GmbH.
 
 ## How it works
 
